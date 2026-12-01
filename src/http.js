@@ -122,6 +122,17 @@ class HttpClient {
   }
 
   _onResponse(res) {
+    // Instagram sometimes serves GraphQL JSON with an anti-XSSI JavaScript
+    // content type/prefix (for (;;);). Axios leaves that payload as text, so
+    // normalize only recognized JSON envelopes before GraphQL validation.
+    if (typeof res.data === "string") {
+      const raw = res.data.trim();
+      const stripped = raw.replace(/^(?:for\\s*\\(\\s*;\\s*;\\s*\\)\\s*;|while\\s*\\(\\s*1\\s*\\)\\s*;)\\s*/, "");
+      const candidate = stripped !== raw ? stripped : raw;
+      if (candidate.startsWith("{") || candidate.startsWith("[")) {
+        try { res.data = JSON.parse(candidate); } catch (_) {}
+      }
+    }
     this._lastResponseDiagnostics = this._safeResponseDiagnostics(res);
     this._rememberClaim(res);
     const info = inspectBody(res.data);
