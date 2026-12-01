@@ -127,7 +127,7 @@ class HttpClient {
     // normalize only recognized JSON envelopes before GraphQL validation.
     if (typeof res.data === "string") {
       const raw = res.data.trim();
-      const stripped = raw.replace(/^(?:for\\s*\\(\\s*;\\s*;\\s*\\)\\s*;|while\\s*\\(\\s*1\\s*\\)\\s*;)\\s*/, "");
+      const stripped = raw.replace(/^(?:for\s*\(\s*;\s*;\s*\)\s*;|while\s*\(\s*1\s*\)\s*;)\s*/, "");
       const candidate = stripped !== raw ? stripped : raw;
       if (candidate.startsWith("{") || candidate.startsWith("[")) {
         try { res.data = JSON.parse(candidate); } catch (_) {}
