@@ -166,6 +166,17 @@ class InstaAPI {
 
       if (fresh && Object.keys(fresh).length > 0) {
         this.setSessionParams(fresh);
+
+        // Cache the harvested values locally with owner-only permissions.
+        // This avoids launching Chromium on every restart when the runtime has
+        // persistent storage; stale values can be re-harvested on demand.
+        try {
+          const target = this.options.sessionParamsFile || dataPath("session-params.json");
+          fs.mkdirSync(path.dirname(target), { recursive: true });
+          fs.writeFileSync(target, JSON.stringify(fresh, null, 2), { mode: 0o600 });
+          try { fs.chmodSync(target, 0o600); } catch (_) {}
+        } catch (_) {}
+
         return true;
       }
     } catch (_) {}
