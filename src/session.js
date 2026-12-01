@@ -81,7 +81,8 @@ async function createBrowser(puppeteer, options = {}) {
   // A user-provided/system Chromium always takes precedence.
   if (!executablePath) {
     try {
-      const chromium = require("@sparticuz/chromium");
+      const chromiumModule = await import("@sparticuz/chromium");
+      const chromium = chromiumModule.default || chromiumModule;
       executablePath = await chromium.executablePath();
       launchArgs = [...chromium.args, ...launchArgs];
       headless = chromium.headless;
