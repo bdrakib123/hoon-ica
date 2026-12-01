@@ -26,6 +26,7 @@ const CHROMIUM_CANDIDATES = [
   "/usr/bin/chromium-browser",
   "/usr/bin/google-chrome",
   "/usr/bin/google-chrome-stable",
+  "/data/data/com.termux/files/usr/bin/chromium-browser",
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 ].filter(Boolean);
 
