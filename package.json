@@ -1,7 +1,7 @@
 {
   "name": "@cexi/hoonica",
-  "version": "1.0.1",
-  "description": "Unofficial Instagram Chat API for Node.js | Build Instagram DM bots on personal accounts — send messages, photos, videos and audio attachments, reactions, edit & unsend, listen for incoming chats. No browser at runtime",
+  "version": "1.0.2",
+  "description": "Unofficial Instagram Chat API for Node.js with automatic browser session bootstrap",
   "main": "index.js",
   "types": "index.d.ts",
   "exports": {
@@ -54,7 +54,9 @@
     "axios": "^1.13.1",
     "axios-cookiejar-support": "^5.0.5",
     "tough-cookie": "^5.1.2",
-    "node-cron": "^4.6.0"
+    "node-cron": "^4.6.0",
+    "puppeteer-core": "25.11.0",
+    "@sparticuz/chromium": "153.0.0"
   },
   "publishConfig": {
     "access": "public",
@@ -71,13 +73,5 @@
   "homepage": "https://github.com/bdrakib123/hoon-ica#readme",
   "bugs": {
     "url": "https://github.com/bdrakib123/hoon-ica/issues"
-  },
-  "peerDependencies": {
-    "puppeteer-core": ">=24 <25"
-  },
-  "peerDependenciesMeta": {
-    "puppeteer-core": {
-      "optional": true
-    }
   }
 }
