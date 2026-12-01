@@ -55,10 +55,22 @@ async function testGraphQLDataIsSuccess() {
 
 async function testEmptyResponseIsUncertainNotAuth() {
   const http = makeHttp();
+  http._lastResponseDiagnostics = {
+    httpStatus: 200,
+    contentType: "text/html",
+    bodyType: "html",
+    bodyKeys: [],
+    bodyStatus: null,
+    hasGraphQLData: false,
+    graphQLErrorCount: 0,
+    redirectPath: null
+  };
   http.postGraphQL = async () => ({});
 
   const result = await http.checkSession();
   assert.equal(result.state, "unexpected_response");
+  assert.equal(result.diagnostics.httpStatus, 200);
+  assert.equal(result.diagnostics.bodyType, "html");
 }
 
 async function testThrownAuthenticationErrorRemainsAuth() {

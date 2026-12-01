@@ -83,7 +83,46 @@ class HttpClient {
     if (claim && typeof claim === "string") this.wwwClaim = claim;
   }
 
+  // Keep validation diagnostics useful without ever logging response bodies,
+  // cookies, request headers, query strings, or Instagram security tokens.
+  _safeResponseDiagnostics(input) {
+    const res = input && input.response ? input.response : input;
+    if (!res || typeof res !== "object") return null;
+    const headers = res.headers || {};
+    const contentType = String(headers["content-type"] || headers["Content-Type"] || "").split(";")[0].slice(0, 80) || null;
+    const location = headers.location || headers.Location || "";
+    let redirectPath = null;
+    if (location) {
+      try { redirectPath = new URL(String(location), ORIGIN).pathname.slice(0, 160); } catch (_) {}
+    }
+    const body = res.data;
+    let bodyType = "empty";
+    let bodyKeys = [];
+    let bodyStatus = null;
+    if (typeof body === "string") {
+      const trimmed = body.trimStart();
+      bodyType = /^<!doctype\\s+html|^<html[\\s>]/i.test(trimmed) ? "html" : (trimmed ? "text" : "empty");
+    } else if (body && typeof body === "object") {
+      bodyType = Array.isArray(body) ? "array" : "json";
+      if (!Array.isArray(body)) {
+        bodyKeys = Object.keys(body).slice(0, 12);
+        bodyStatus = typeof body.status === "string" ? body.status.slice(0, 32) : null;
+      }
+    }
+    return {
+      httpStatus: Number.isFinite(Number(res.status)) ? Number(res.status) : null,
+      contentType,
+      bodyType,
+      bodyKeys,
+      bodyStatus,
+      hasGraphQLData: !!(body && typeof body === "object" && body.data != null),
+      graphQLErrorCount: body && Array.isArray(body.errors) ? body.errors.length : 0,
+      redirectPath
+    };
+  }
+
   _onResponse(res) {
+    this._lastResponseDiagnostics = this._safeResponseDiagnostics(res);
     this._rememberClaim(res);
     const info = inspectBody(res.data);
     if (info) {
@@ -99,6 +138,7 @@ class HttpClient {
   }
 
   _onError(err) {
+    this._lastResponseDiagnostics = this._safeResponseDiagnostics(err);
     this._rememberClaim(err && err.response);
     const info = classify(err);
     if (["challenge", "blocked", "suspended"].includes(info.kind)) globalAntiSuspension.noteSendError(err);
@@ -306,6 +346,7 @@ class HttpClient {
 
         return {
           state: "unexpected_response",
+          diagnostics: this._lastResponseDiagnostics || null,
           error: new Error("Instagram returned a response without GraphQL data or a recognized error.")
         };
       } catch (err) {
