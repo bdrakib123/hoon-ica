@@ -6,7 +6,7 @@ This changelog retains historical development records. Versions before `1.0.0` a
 The format follows [Keep a Changelog](https://keepachangelog.com/) and uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [Unreleased]\n\n## [1.0.2] - 2026-12-01\n\n### Added\n\n- Cookie-only login now automatically harvests browser session parameters when none are supplied.\n- Added a bundled Linux serverless Chromium fallback and Puppeteer Core runtime.\n- Automatically persists harvested session parameters with owner-only file permissions where storage is available.\n\n### Changed\n\n- System Chromium and explicitly configured remote browsers remain supported and take precedence over the bundled browser.\n- Browser harvesting is now an automatic login path rather than an optional manual setup step.
 
 ## [1.0.1] - 2026-11-23
 
