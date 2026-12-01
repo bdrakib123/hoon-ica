@@ -99,6 +99,17 @@ class HttpClient {
     let bodyType = "empty";
     let bodyKeys = [];
     let bodyStatus = null;
+    let bodyErrorSummary = null;
+    let bodyErrorDescription = null;
+    let bodyErrorCode = null;
+    if (body && typeof body === "object" && !Array.isArray(body)) {
+      const safeText = (value) => typeof value === "string"
+        ? value.replace(/[\\r\\n\\t]+/g, " ").replace(/https?:\\/\\/\\S+/gi, "[url]").replace(/[A-Za-z0-9_-]{48,}/g, "[redacted]").slice(0, 180)
+        : null;
+      bodyErrorSummary = safeText(body.errorSummary);
+      bodyErrorDescription = safeText(body.errorDescription);
+      bodyErrorCode = Number.isFinite(Number(body.error)) ? Number(body.error) : null;
+    }
     if (typeof body === "string") {
       const trimmed = body.trimStart();
       bodyType = /^<!doctype\\s+html|^<html[\\s>]/i.test(trimmed) ? "html" : (trimmed ? "text" : "empty");
@@ -115,6 +126,9 @@ class HttpClient {
       bodyType,
       bodyKeys,
       bodyStatus,
+      bodyErrorSummary,
+      bodyErrorDescription,
+      bodyErrorCode,
       hasGraphQLData: !!(body && typeof body === "object" && body.data != null),
       graphQLErrorCount: body && Array.isArray(body.errors) ? body.errors.length : 0,
       redirectPath
