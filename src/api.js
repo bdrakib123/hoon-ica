@@ -197,6 +197,9 @@ class InstaAPI {
         d.contentType ? `content-type=${d.contentType}` : null,
         d.bodyType ? `body=${d.bodyType}` : null,
         d.bodyStatus ? `status=${d.bodyStatus}` : null,
+        d.bodyErrorCode != null ? `errorCode=${d.bodyErrorCode}` : null,
+        d.bodyErrorSummary ? `errorSummary=${d.bodyErrorSummary}` : null,
+        d.bodyErrorDescription ? `errorDescription=${d.bodyErrorDescription}` : null,
         d.bodyKeys && d.bodyKeys.length ? `keys=${d.bodyKeys.join(",")}` : null,
         d.graphQLErrorCount ? `graphqlErrors=${d.graphQLErrorCount}` : null,
         d.redirectPath ? `redirect=${d.redirectPath}` : null
