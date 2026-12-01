@@ -190,6 +190,20 @@ class InstaAPI {
     err.state = check.state;
     err.retryAfterMs = check.retryAfterMs || 0;
     err.cause = check.error || null;
+    if (check.diagnostics) {
+      const d = check.diagnostics;
+      const summary = [
+        d.httpStatus != null ? `HTTP ${d.httpStatus}` : null,
+        d.contentType ? `content-type=${d.contentType}` : null,
+        d.bodyType ? `body=${d.bodyType}` : null,
+        d.bodyStatus ? `status=${d.bodyStatus}` : null,
+        d.bodyKeys && d.bodyKeys.length ? `keys=${d.bodyKeys.join(",")}` : null,
+        d.graphQLErrorCount ? `graphqlErrors=${d.graphQLErrorCount}` : null,
+        d.redirectPath ? `redirect=${d.redirectPath}` : null
+      ].filter(Boolean).join("; ");
+      if (summary) err.message += ` (safe response diagnostics: ${summary})`;
+      err.diagnostics = d;
+    }
     return err;
   }
 
