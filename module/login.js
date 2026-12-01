@@ -50,6 +50,20 @@ function login(credentials, options, callback) {
   const promise = (async () => {
     if (!cookie) throw new Error("login: no Instagram session cookie supplied");
     const api = new InstaAPI(cookie, options);
+
+    // Session params are harvested automatically when callers provide only a
+    // cookie. Existing supplied/file-backed params remain supported.
+    if (typeof api.http?.hasSessionParams === "function" && !api.http.hasSessionParams()) {
+      const harvested = await api.refreshSession();
+      if (!harvested || !api.http.hasSessionParams()) {
+        const error = new Error(
+          "Could not generate Instagram browser session parameters. Ensure Chromium is available or set CHROMIUM_PATH."
+        );
+        error.code = "IG_SESSION_PARAMS_MISSING";
+        throw error;
+      }
+    }
+
     await api.init();
     return api;
   })();

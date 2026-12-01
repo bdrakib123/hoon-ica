@@ -12,9 +12,9 @@ GraphQL** for reads and sends, and a dedicated `rupload` PUT for media. This
 package reproduces that flow exactly, so it stays alive as long as the web
 client does.
 
-Because Instagram validates the browser **session params** (`__dyn`, `__csr`,
-`__hs`, `__hsi`, `__s`, `fb_dtsg`, `jazoest`, `lsd`, ...) on every request,
-you should supply them via `harvestSessionParams()` once per session.
+Because Instagram validates browser session parameters on Direct requests,
+the package automatically harvests them from a real browser when a caller
+provides only a cookie.
 
 ## Installation
 
@@ -24,11 +24,10 @@ Requires **Node.js >= 20**.
 npm install @cexi/hoonica
 ```
 
-Browser session harvesting is optional. `puppeteer-core` is not installed
-automatically; install a Node-compatible version separately only if you need
-`harvestSessionParams()`. Otherwise pass pre-harvested `sessionParams` and
-the package runs without Puppeteer or a browser dependency. Audit any optional
-Puppeteer installation in your application.
+Cookie-only login is supported. The package includes `puppeteer-core` and a
+serverless Chromium runtime for Linux containers. It prefers a system browser
+(or `CHROMIUM_PATH`) and falls back to the bundled browser. A running remote
+browser can be supplied with `browserURL` or `browserWSEndpoint`.
 
 ## Entry point
 
@@ -52,8 +51,8 @@ commands call). Pass `{ native: true }` to get the bare `InstaAPI` instead.
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `native` | `false` | Resolve the bare `InstaAPI` instead of the FCA `InstaClient`. |
-| `sessionParams` | – | Pre-harvested browser session params. |
-| `sessionParamsFile` | `./session-params.json` | Load params from disk. |
+| `sessionParams` | – | Optional pre-harvested browser session params; otherwise harvested automatically. |
+| `sessionParamsFile` | package data directory | Optional session-parameter cache path. |
 | `deviceFile` | `./device.json` | Persisted device identity. |
 | `appStateFile` | `./appstate.json` | Persisted app-state cookie snapshot path; loaded at startup and refreshed by the session guard. |
 | `sessionGuardFile` | `./appstate.json` | Alternate app-state path used when `appStateFile` is unset; also used by the FCA session guard. |

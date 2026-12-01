@@ -4,7 +4,7 @@
 
 **Unofficial Instagram DM Chat API for Node.js**
 
-Send messages, media, voice notes & reactions · edit, unsend, listen · build Instagram bots on personal accounts · zero browser at runtime
+Send messages, media, voice notes & reactions · edit, unsend, listen · build Instagram bots on personal accounts · automatic browser session bootstrap
 
 [![npm](https://img.shields.io/npm/v/@cexi/hoonica?color=blue)](https://www.npmjs.com/package/@cexi/hoonica)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](./LICENSE)
@@ -28,7 +28,7 @@ your own personal account:
 - ✅ **Listen** for incoming DMs — realtime MQTT push or polling — and dispatch them to your own commands
 - ✅ **Typing** indicators, mark-seen, mute/unmute, hide
 - ✅ **Users** — lookup by id / username, search
-- ✅ **Pure HTTP at runtime** — no Puppeteer, no browser, no native build
+- ✅ **Cookie-only login** — browser session params are harvested automatically when needed
 
 > ⚠️ Unofficial. Not affiliated with Instagram or Meta. Use only on accounts you
 > own and at your own risk. This package automates a personal account, not the
@@ -52,8 +52,8 @@ Requires **Node.js >= 20**.
 const login = require("@cexi/hoonica");
 
 // `cookie` is your browser cookie string (needs at least `sessionid`).
-// Store pre-harvested browser params in ./session-params.json first.
-login(cookie, { sessionParamsFile: "./session-params.json" }, (err, api) => {
+// Browser session params are generated automatically when needed.
+login(cookie, (err, api) => {
   if (err) return console.error("Login error:", err.message);
   console.log("Logged in as", api.username || api.userID);
 
@@ -77,37 +77,23 @@ copy the `Cookie` request header (it contains `sessionid`, `ds_user_id`,
 
 ---
 
-## 🧠 Session params (important)
+## 🧠 Automatic session setup
 
-Instagram's web API rejects requests that do not carry the browser **session
-params** (`__dyn`, `__csr`, `__hs`, `__hsi`, `__s`, `fb_dtsg`, `jazoest`, ...).
-They are produced by Instagram's own JS bundle but are session-scoped, so one
-real browser page load is enough — capture once, reuse until it expires.
+A full browser session is required by Instagram's web Direct API. You no longer
+need to generate or configure `INSTAGRAM_SESSION_PARAMS`: when only a cookie is
+provided, `login(cookie)` automatically launches a compatible browser, captures
+the required parameters, applies them to the API client, and stores a protected
+local cache at `session-params.json` where persistent storage is available.
 
-```javascript
-const { harvestSessionParams, findChromium } = require("@cexi/hoonica");
+The package includes `puppeteer-core` and a serverless Chromium build for Linux
+containers. A system Chrome/Chromium takes precedence; set `CHROMIUM_PATH` to
+select it explicitly. For an already-running browser, pass `browserURL` or
+`browserWSEndpoint`. You can still pass `sessionParams` or
+`sessionParamsFile` to override automatic harvesting.
 
-const params = await harvestSessionParams({ /* cookie jar */ });
-// -> { __dyn, __csr, __hs, fb_dtsg, lsd, ... }
-```
-
-`harvestSessionParams` drives a system Chrome/Chromium through `puppeteer-core`.
-Puppeteer is **not installed automatically**: it is an optional browser-only
-integration, not a runtime dependency. If you need browser harvesting, install
-a Puppeteer version compatible with your Node.js version separately and audit
-that dependency in your application. Otherwise, supply pre-harvested
-`sessionParams` and no Puppeteer package is needed. No browser is downloaded
-by this library. Pass the result to `login`:
-
-```javascript
-const api = await login(cookie, { sessionParams: params });
-```
-
-If full browser params are not supplied, the package can only bootstrap the
-minimum tokens (`fb_dtsg`, `lsd`). It now stops with
-`IG_SESSION_PARAMS_MISSING` instead of incorrectly reporting the cookie as
-invalid. A usable Direct session still needs harvested or pre-saved
-`sessionParams`. When params go stale use `api.refreshSession()`.
+The cookie must belong to an account you control and must already be logged in
+normally. Browser automation cannot bypass Instagram login checks, checkpoints,
+or account restrictions.
 
 ---
 

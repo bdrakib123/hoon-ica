@@ -26,6 +26,7 @@ const CHROMIUM_CANDIDATES = [
   "/usr/bin/chromium-browser",
   "/usr/bin/google-chrome",
   "/usr/bin/google-chrome-stable",
+  "/data/data/com.termux/files/usr/bin/chromium-browser",
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 ].filter(Boolean);
 
@@ -67,24 +68,37 @@ async function createBrowser(puppeteer, options = {}) {
     };
   }
 
-  const executablePath = options.executablePath || findChromium();
+  let executablePath = options.executablePath || findChromium();
+  let launchArgs = [
+    "--no-sandbox",
+    "--disable-setuid-sandbox",
+    "--disable-dev-shm-usage",
+    ...(options.args || [])
+  ];
+  let headless = options.headless === undefined ? "new" : options.headless;
 
+  // Server deployments (Render, Railway, and other Linux containers) usually
+  // do not ship a system browser. Fall back to the bundled serverless Chromium.
+  // A user-provided/system Chromium always takes precedence.
   if (!executablePath) {
-    throw new Error(
-      "No Chromium/Chrome binary found for session harvesting"
-    );
+    try {
+      const chromiumModule = await import("@sparticuz/chromium");
+      const chromium = chromiumModule.default || chromiumModule;
+      executablePath = await chromium.executablePath();
+      launchArgs = [...chromium.args, ...launchArgs];
+      headless = chromium.headless;
+    } catch (error) {
+      throw new Error(
+        "No Chromium/Chrome binary found. Install @sparticuz/chromium or set CHROMIUM_PATH."
+      );
+    }
   }
 
   return {
     browser: await puppeteer.launch({
       executablePath,
-      headless: options.headless === undefined ? "new" : options.headless,
-      args: [
-        "--no-sandbox",
-        "--disable-setuid-sandbox",
-        "--disable-dev-shm-usage",
-        ...(options.args || [])
-      ]
+      headless,
+      args: launchArgs
     }),
     external: false
   };
