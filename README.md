@@ -4,7 +4,7 @@
 
 **Unofficial Instagram DM Chat API for Node.js**
 
-Send messages, media, voice notes & reactions · edit, unsend, listen · build Instagram bots on personal accounts · zero browser at runtime
+Send messages, media, voice notes & reactions · edit, unsend, listen · build Instagram bots on personal accounts · automatic browser session bootstrap
 
 [![npm](https://img.shields.io/npm/v/@cexi/hoonica?color=blue)](https://www.npmjs.com/package/@cexi/hoonica)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](./LICENSE)
@@ -28,7 +28,7 @@ your own personal account:
 - ✅ **Listen** for incoming DMs — realtime MQTT push or polling — and dispatch them to your own commands
 - ✅ **Typing** indicators, mark-seen, mute/unmute, hide
 - ✅ **Users** — lookup by id / username, search
-- ✅ **Pure HTTP at runtime** — no Puppeteer, no browser, no native build
+- ✅ **Cookie-only login** — browser session params are harvested automatically when needed
 
 > ⚠️ Unofficial. Not affiliated with Instagram or Meta. Use only on accounts you
 > own and at your own risk. This package automates a personal account, not the
@@ -52,8 +52,8 @@ Requires **Node.js >= 20**.
 const login = require("@cexi/hoonica");
 
 // `cookie` is your browser cookie string (needs at least `sessionid`).
-// Store pre-harvested browser params in ./session-params.json first.
-login(cookie, { sessionParamsFile: "./session-params.json" }, (err, api) => {
+// Browser session params are generated automatically when needed.
+login(cookie, (err, api) => {
   if (err) return console.error("Login error:", err.message);
   console.log("Logged in as", api.username || api.userID);
 
